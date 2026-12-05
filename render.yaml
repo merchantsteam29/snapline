@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: snapline
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: cd server && npm ci
+    startCommand: node server/server.js
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: REGION
+        value: US-West
+      - key: NODE_VERSION
+        value: "20"

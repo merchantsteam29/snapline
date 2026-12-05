@@ -54,3 +54,9 @@ With fullscreen turned on, Chromium browsers capture Ctrl shortcuts, so Ctrl+W w
 - `js/hud.js`: HUD
 - `js/main.js`: camera, shooting, effects, menus, game loop
 - `server/server.js`: static file server, matchmaking and relay
+
+## Hosting the server (Render, free)
+
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/merchantsteam29/snapline)
+
+`render.yaml` sets up a free Node web service that serves the game and runs the 1v1 server on the same address. Open that address (e.g. `https://snapline.onrender.com`) in two browsers and choose **PLAY ONLINE**. Free services go to sleep after 15 minutes with no traffic, so the first visit afterward can take about a minute to load.
