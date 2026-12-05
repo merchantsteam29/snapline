@@ -59,4 +59,4 @@ With fullscreen turned on, Chromium browsers capture Ctrl shortcuts, so Ctrl+W w
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/merchantsteam29/snapline)
 
-`render.yaml` sets up a free Node web service that serves the game and runs the 1v1 server on the same address. Open that address (e.g. `https://snapline.onrender.com`) in two browsers and choose **PLAY ONLINE**. Free services go to sleep after 15 minutes with no traffic, so the first visit afterward can take about a minute to load.
+`render.yaml` sets up a free Node web service that serves the game and runs the 1v1 server on the same address. Open that address (currently https://snapline-1.onrender.com; the GitHub Pages version connects to it automatically) in two browsers and choose **PLAY ONLINE**. Free services go to sleep after 15 minutes with no traffic, so the first visit afterward can take about a minute to load.
