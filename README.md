@@ -2,6 +2,8 @@
 
 A fast 1v1 arena shooter for the browser, played in first or third person (Three.js r128, all sound synthesized). You can fight a bot locally or another player online through a small Node server.
 
+**Play it in your browser:** https://merchantsteam29.github.io/snapline/
+
 ## Play vs bot
 Open `index.html` in Chrome, Edge or Firefox and click **PLAY VS BOT**. The first match goes to 7 kills. In practice mode the ping and region on the HUD are simulated. Pick a region under Settings.
 
