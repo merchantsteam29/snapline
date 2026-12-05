@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SNAPLINE — 1v1 Arena</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1v5M8 10v5M1 8h5M10 8h5' stroke='%2327e1ff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --c: #27e1ff; --m: #ff2bd6; --red: #ff3b5c; --blue: #2a8bff; --y: #ffd23a; --txt: #dfe8ff;
+    --panel: rgba(8, 11, 24, 0.72); --line: rgba(120, 150, 255, 0.25); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #05060d; color: var(--txt);
+    font-family: 'Chakra Petch', 'Segoe UI', sans-serif; user-select: none; }
+  canvas { display: block; }
+  b { font-weight: 700; }
+
+  /* ---------------- HUD ---------------- */
+  #hud { position: fixed; inset: 0; pointer-events: none; display: none; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; backdrop-filter: blur(4px); }
+
+  /* top-left: inputs */
+  #tl { position: absolute; top: 14px; left: 14px; padding: 10px; display: flex; gap: 12px; align-items: flex-start; }
+  .keys .row { display: flex; gap: 4px; margin-bottom: 4px; }
+  .keys .row:nth-child(2) { margin-left: 14px; }
+  .k { width: 28px; height: 28px; border: 1px solid rgba(200,215,255,0.35); border-radius: 4px; display: flex;
+    align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: rgba(220,230,255,0.7);
+    transition: background 0.05s, color 0.05s, box-shadow 0.05s; }
+  .k.wide { width: 52px; } .k.space { width: 92px; }
+  .k.on { background: var(--c); color: #031018; border-color: var(--c); box-shadow: 0 0 10px var(--c); }
+  .mousewrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .mouse { width: 44px; height: 64px; border: 1px solid rgba(200,215,255,0.35); border-radius: 22px 22px 18px 18px;
+    position: relative; overflow: hidden; }
+  .mb { position: absolute; top: 0; width: 50%; height: 26px; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: rgba(220,230,255,0.6); border-bottom: 1px solid rgba(200,215,255,0.35); }
+  .mb.l { left: 0; border-right: 1px solid rgba(200,215,255,0.35); } .mb.r { right: 0; }
+  .mb.on { background: var(--m); color: #1a0216; box-shadow: inset 0 0 8px #fff5; }
+  .mpad { width: 64px; height: 64px; border: 1px solid rgba(200,215,255,0.35); border-radius: 50%; position: relative; }
+  .mpad::before, .mpad::after { content: ''; position: absolute; background: rgba(200,215,255,0.15); }
+  .mpad::before { left: 50%; top: 4px; bottom: 4px; width: 1px; } .mpad::after { top: 50%; left: 4px; right: 4px; height: 1px; }
+  .mpad i { position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+    background: var(--c); box-shadow: 0 0 8px var(--c); }
+  #mVal { font-size: 11px; opacity: 0.7; text-align: center; font-variant-numeric: tabular-nums; width: 64px; }
+
+  /* top-right: network */
+  #tr { position: absolute; top: 14px; right: 14px; padding: 10px 14px; text-align: right; min-width: 150px; }
+  #tr .net { font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+  #tr .net small { font-size: 13px; opacity: 0.7; font-weight: 400; }
+  .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 16px; }
+  .bars i { width: 4px; background: rgba(255,255,255,0.2); }
+  .bars i:nth-child(1) { height: 25%; } .bars i:nth-child(2) { height: 50%; } .bars i:nth-child(3) { height: 75%; } .bars i:nth-child(4) { height: 100%; }
+  #tr .lbl { font-size: 11px; letter-spacing: 0.15em; opacity: 0.55; margin-top: 4px; }
+  #region { font-size: 15px; font-weight: 600; color: var(--c); }
+  #fps { font-size: 11px; opacity: 0.45; margin-top: 4px; }
+
+  /* top centre: score */
+  #top { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 0; }
+  #top .s { padding: 6px 16px; font-size: 26px; font-weight: 700; min-width: 40px; text-align: center; }
+  #top .me { color: var(--blue); } #top .opp { color: var(--red); }
+  #top .nm { font-size: 11px; letter-spacing: 0.15em; opacity: 0.75; display: block; font-weight: 600; color: var(--txt); }
+  #top .to { font-size: 11px; letter-spacing: 0.2em; opacity: 0.6; padding: 0 10px; }
+  #feed { position: absolute; top: 86px; left: 50%; transform: translateX(-50%); text-align: center; font-size: 14px; }
+  #feed div { margin-bottom: 4px; padding: 3px 10px; background: rgba(5,8,20,0.6); border-radius: 4px; animation: fade 4s forwards; }
+  @keyframes fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* bottom-left: health */
+  #bl { position: absolute; bottom: 18px; left: 18px; padding: 12px 16px; width: 280px; }
+  .hpnum { display: flex; align-items: baseline; gap: 6px; }
+  .hpnum b { font-size: 40px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .hpnum small { opacity: 0.5; font-size: 14px; }
+  .hpnum .tag { margin-left: auto; font-size: 11px; letter-spacing: 0.2em; opacity: 0.55; }
+  .hpbar { height: 10px; background: rgba(255,255,255,0.08); margin: 8px 0 10px; position: relative; overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 8px) 100%, 0 100%); }
+  .hpbar i { position: absolute; left: 0; top: 0; bottom: 0; }
+  #hpGhost { background: #fff; opacity: 0.5; }
+  #hpFill { background: linear-gradient(90deg, #2ff5c3, #27e1ff); box-shadow: 0 0 10px var(--c); }
+  #bl.low #hpFill { background: linear-gradient(90deg, #ff3b5c, #ff7b3b); }
+  .abil { display: flex; gap: 14px; font-size: 12px; letter-spacing: 0.1em; align-items: center; }
+  .abil span { border: 1px solid rgba(200,215,255,0.4); border-radius: 3px; padding: 0 4px; margin-right: 4px; font-size: 10px; }
+  .pip { display: inline-block; width: 18px; height: 6px; margin-left: 4px; background: rgba(255,255,255,0.12); position: relative; overflow: hidden; vertical-align: middle; }
+  .pip u { position: absolute; left: 0; top: 0; bottom: 0; background: var(--y); box-shadow: 0 0 6px var(--y); }
+
+  /* bottom-right: weapons */
+  #br { position: absolute; bottom: 18px; right: 18px; width: 300px; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+  .wslot { width: 100%; box-sizing: border-box; padding: 8px 14px; display: flex; align-items: center; gap: 10px; opacity: 0.45;
+    transform-origin: right; transition: opacity 0.15s, transform 0.15s; }
+  .wslot.act { opacity: 1; border-color: var(--c); box-shadow: 0 0 14px rgba(39,225,255,0.25); }
+  .wslot:not(.act) { transform: scale(0.85); }
+  .wslot .key { font-size: 11px; border: 1px solid rgba(200,215,255,0.4); border-radius: 3px; padding: 0 5px; }
+  .wslot .wn { font-size: 14px; font-weight: 600; letter-spacing: 0.08em; flex: 1; }
+  .wslot .am { font-variant-numeric: tabular-nums; }
+  .wslot .am b { font-size: 30px; } .wslot .am small { font-size: 14px; opacity: 0.55; }
+  .wslot.empty .am b { color: var(--red); }
+  .wslot .rl { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; }
+  .wslot { position: relative; }
+  .wslot .rl i { display: block; height: 100%; width: 0; background: var(--y); }
+  .hint { font-size: 11px; letter-spacing: 0.1em; opacity: 0.5; }
+
+  /* centre */
+  #cross { position: absolute; left: 50%; top: 50%; }
+  #cross i { position: absolute; background: #fff; box-shadow: 0 0 2px #000; }
+  #cross .t, #cross .b { width: 2px; height: 8px; left: -1px; }
+  #cross .l, #cross .r { height: 2px; width: 8px; top: -1px; }
+  #cross .c { width: 2px; height: 2px; left: -1px; top: -1px; }
+  #hitm { position: absolute; left: 50%; top: 50%; width: 26px; height: 26px; margin: -13px; opacity: 0; }
+  #hitm::before, #hitm::after { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px;
+    background: linear-gradient(#fff 0 35%, transparent 35% 65%, #fff 65%); }
+  #hitm::before { transform: rotate(45deg); } #hitm::after { transform: rotate(-45deg); }
+  #hitm.head::before, #hitm.head::after { background: linear-gradient(var(--y) 0 35%, transparent 35% 65%, var(--y) 65%); }
+  #hitm.kill::before, #hitm.kill::after { background: linear-gradient(var(--red) 0 35%, transparent 35% 65%, var(--red) 65%); }
+  #dmgdir { position: absolute; left: 50%; top: 50%; }
+  #dmgdir div { position: absolute; width: 160px; height: 160px; margin: -80px; border-radius: 50%;
+    border-top: 5px solid var(--red); filter: drop-shadow(0 0 6px var(--red)); }
+  #center { position: absolute; top: 34%; width: 100%; text-align: center; font-size: 44px; font-weight: 700; letter-spacing: 0.08em;
+    text-shadow: 0 0 18px rgba(39,225,255,0.5); }
+  #center small { display: block; font-size: 16px; letter-spacing: 0.2em; opacity: 0.75; font-weight: 400; }
+  #vign { position: absolute; inset: 0; opacity: 0; background: radial-gradient(ellipse at center, transparent 45%, rgba(255,30,60,0.55) 100%); }
+  #flash { position: absolute; inset: 0; background: rgba(255,40,70,0.25); opacity: 0; }
+
+  /* ---------------- menus ---------------- */
+  #overlay { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at 50% 30%, rgba(20,30,70,0.55), rgba(3,4,10,0.88)); }
+  .panel { display: none; width: min(760px, 92vw); max-height: 92vh; overflow: auto; padding: 28px 34px; box-sizing: border-box; }
+  .panel.show { display: block; }
+  h1 { font-size: clamp(48px, 9vw, 96px); margin: 0; letter-spacing: 0.14em; line-height: 1;
+    background: linear-gradient(90deg, var(--c), var(--m)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 18px rgba(39,225,255,0.35)); }
+  h2 { margin: 0 0 18px; letter-spacing: 0.18em; font-size: 26px; }
+  .sub { letter-spacing: 0.3em; opacity: 0.65; font-size: 13px; margin: 6px 0 26px; }
+  .btns { display: flex; flex-direction: column; gap: 10px; max-width: 340px; }
+  button { font: inherit; font-weight: 600; letter-spacing: 0.14em; font-size: 16px; color: var(--txt); background: rgba(20,28,60,0.7);
+    border: 1px solid var(--line); border-radius: 5px; padding: 12px 18px; cursor: pointer; text-align: left; transition: all 0.1s; }
+  button:hover { border-color: var(--c); box-shadow: 0 0 14px rgba(39,225,255,0.3); background: rgba(30,45,95,0.8); }
+  button.pri { background: linear-gradient(90deg, rgba(39,225,255,0.25), rgba(255,43,214,0.2)); border-color: var(--c); }
+  .row2 { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .controls { margin-top: 26px; font-size: 13px; opacity: 0.75; display: grid; grid-template-columns: repeat(4, auto); gap: 4px 18px; justify-content: start; }
+  .controls kbd { font-family: inherit; border: 1px solid rgba(200,215,255,0.4); border-radius: 3px; padding: 0 5px; font-size: 11px; margin-right: 4px; }
+  .set { display: grid; grid-template-columns: 170px 1fr 56px; gap: 14px 16px; align-items: center; }
+  .set label { font-size: 13px; letter-spacing: 0.12em; opacity: 0.85; }
+  .set output { font-variant-numeric: tabular-nums; text-align: right; font-size: 14px; }
+  input[type=range] { width: 100%; accent-color: var(--c); }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; grid-column: span 2; }
+  .seg button { padding: 7px 12px; font-size: 13px; }
+  .seg button.on { border-color: var(--c); background: rgba(39,225,255,0.22); color: #fff; }
+  select, input[type=text] { font: inherit; background: rgba(20,28,60,0.8); color: var(--txt); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; }
+  .note { font-size: 12px; opacity: 0.6; margin-top: 14px; line-height: 1.5; }
+  .lo { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .lo h3 { margin: 0 0 10px; letter-spacing: 0.2em; font-size: 13px; opacity: 0.75; }
+  .card { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; cursor: pointer; background: rgba(15,20,45,0.7); }
+  .card:hover { border-color: rgba(39,225,255,0.6); }
+  .card.on { border-color: var(--c); background: rgba(39,225,255,0.14); box-shadow: 0 0 12px rgba(39,225,255,0.2); }
+  .card .nm { font-weight: 700; letter-spacing: 0.1em; }
+  .card .ds { font-size: 12px; opacity: 0.65; margin: 3px 0 6px; }
+  .stat { display: grid; grid-template-columns: 64px 1fr; align-items: center; font-size: 10px; letter-spacing: 0.1em; opacity: 0.8; gap: 6px; margin-top: 2px; }
+  .stat div { height: 4px; background: rgba(255,255,255,0.1); } .stat div i { display: block; height: 100%; background: var(--c); }
+  #status { margin: 16px 0; min-height: 22px; color: var(--c); }
+  #status.err { color: var(--red); }
+  .big { font-size: 64px; font-weight: 700; letter-spacing: 0.1em; margin: 0; }
+  .win { color: var(--c); text-shadow: 0 0 20px var(--c); } .lose { color: var(--red); text-shadow: 0 0 20px var(--red); }
+</style>
+</head>
+<body>
+<div id="hud">
+  <div id="tl" class="box">
+    <div class="keys">
+      <div class="row"><div class="k" data-a="dash">Q</div><div class="k" data-a="w">W</div><div class="k" data-a="swap">E</div><div class="k" data-a="reload">R</div></div>
+      <div class="row"><div class="k" data-a="a">A</div><div class="k" data-a="s">S</div><div class="k" data-a="d">D</div><div class="k" data-a="loadout">M</div></div>
+      <div class="row"><div class="k wide" data-a="slide">CTRL</div><div class="k space" data-a="jump">SPACE</div></div>
+    </div>
+    <div class="mouse"><div class="mb l" id="mL">L</div><div class="mb r" id="mR">R</div></div>
+    <div class="mousewrap"><div class="mpad"><i id="mDot"></i></div><div id="mVal">0, 0</div></div>
+  </div>
+
+  <div id="tr" class="box">
+    <div class="net"><span class="bars" id="bars"><i></i><i></i><i></i><i></i></span><b id="ping">0</b><small>ms</small></div>
+    <div class="lbl">SERVER REGION</div>
+    <div id="region">—</div>
+    <div id="fps">0 FPS</div>
+  </div>
+
+  <div id="top">
+    <div class="s me box"><span class="nm">YOU</span><span id="sMe">0</span></div>
+    <div class="to" id="firstTo">FIRST TO 7</div>
+    <div class="s opp box"><span class="nm" id="oppName">BOT</span><span id="sOpp">0</span></div>
+  </div>
+  <div id="feed"></div>
+
+  <div id="bl" class="box">
+    <div class="hpnum"><b id="hp">150</b><small>/ 150</small><span class="tag">HEALTH</span></div>
+    <div class="hpbar"><i id="hpGhost"></i><i id="hpFill"></i></div>
+    <div class="abil">
+      <div><span>Q</span>DASH <i class="pip"><u id="d0"></u></i><i class="pip"><u id="d1"></u></i></div>
+      <div><span>CTRL</span>SLIDE <i class="pip"><u id="slp"></u></i></div>
+    </div>
+  </div>
+
+  <div id="br">
+    <div class="wslot box" id="w0"><span class="key">1</span><span class="wn"></span><span class="am"><b></b><small></small></span><div class="rl"><i></i></div></div>
+    <div class="wslot box" id="w1"><span class="key">2</span><span class="wn"></span><span class="am"><b></b><small></small></span><div class="rl"><i></i></div></div>
+    <div class="hint">[E] QUICK SWAP · [R] RELOAD · [M] LOADOUT</div>
+  </div>
+
+  <div id="cross"><i class="t"></i><i class="b"></i><i class="l"></i><i class="r"></i><i class="c"></i></div>
+  <div id="hitm"></div>
+  <div id="dmgdir"></div>
+  <div id="center"></div>
+  <div id="vign"></div>
+  <div id="flash"></div>
+</div>
+
+<div id="overlay">
+  <!-- main menu -->
+  <div class="panel show" id="p-main">
+    <h1>SNAPLINE</h1>
+    <div class="sub">1V1 ARENA · FAST HANDS ONLY</div>
+    <div class="btns">
+      <button class="pri" data-go="bot">▶ PLAY VS BOT</button>
+      <button data-go="online">⌁ PLAY ONLINE 1V1</button>
+      <button data-go="loadout">⛭ LOADOUT</button>
+      <button data-go="settings">⚙ SETTINGS</button>
+    </div>
+    <div class="controls">
+      <span><kbd>WASD</kbd>move</span><span><kbd>SPACE</kbd>jump</span><span><kbd>CTRL</kbd>slide</span><span><kbd>Q</kbd>dash</span>
+      <span><kbd>LMB</kbd>fire</span><span><kbd>RMB</kbd>aim</span><span><kbd>E</kbd>quick swap</span><span><kbd>R</kbd>reload</span>
+      <span><kbd>M</kbd>loadout</span><span><kbd>ESC</kbd>pause</span><span><kbd>C</kbd>alt slide</span>
+    </div>
+  </div>
+
+  <!-- online -->
+  <div class="panel box" id="p-online">
+    <h2>PLAY ONLINE</h2>
+    <div class="set">
+      <label>NAME</label><input type="text" id="inName" maxlength="16" style="grid-column: span 2">
+      <label>SERVER</label><input type="text" id="inServer" style="grid-column: span 2" placeholder="ws://localhost:3000">
+    </div>
+    <div id="status"></div>
+    <div class="row2"><button class="pri" id="btnConnect">CONNECT &amp; QUEUE</button><button data-back>BACK</button></div>
+    <div class="note">Run the server with <b>npm install</b> then <b>npm start</b> in <b>duel/server</b>, and open the URL it prints
+      (or point both players at <b>ws://&lt;host-ip&gt;:3000</b>). The server's <b>REGION</b> env var is shown on the HUD.</div>
+  </div>
+
+  <!-- settings -->
+  <div class="panel box" id="p-settings">
+    <h2>SETTINGS</h2>
+    <div class="set">
+      <label>CAMERA</label><div class="seg" data-set="camera"><button data-v="fps">FIRST PERSON</button><button data-v="tps">THIRD PERSON</button></div>
+      <label>SENSITIVITY</label><input type="range" data-set="sens" min="0.2" max="8" step="0.05"><output></output>
+      <label>AIM SENSITIVITY ×</label><input type="range" data-set="adsSens" min="0.3" max="1.5" step="0.05"><output></output>
+      <label>FIELD OF VIEW</label><input type="range" data-set="fov" min="70" max="120" step="1"><output></output>
+      <label>VOLUME</label><input type="range" data-set="volume" min="0" max="1" step="0.05"><output></output>
+      <label>BOT DIFFICULTY</label><div class="seg" data-set="difficulty"><button data-v="easy">EASY</button><button data-v="normal">NORMAL</button><button data-v="hard">HARD</button><button data-v="insane">INSANE</button></div>
+      <label>PRACTICE REGION</label><select data-set="region" style="grid-column: span 2"></select>
+      <label>FULLSCREEN ON PLAY</label><div class="seg" data-set="fullscreen"><button data-v="true">ON</button><button data-v="false">OFF</button></div>
+    </div>
+    <div class="note">Fullscreen lets the game capture Ctrl shortcuts (like Ctrl+W) so sliding can't close the tab. <b>C</b> also slides.</div>
+    <div class="row2"><button data-back>BACK</button></div>
+  </div>
+
+  <!-- loadout -->
+  <div class="panel box" id="p-loadout">
+    <h2>LOADOUT</h2>
+    <div class="lo"><div><h3>SLOT 1</h3><div id="lo0"></div></div><div><h3>SLOT 2</h3><div id="lo1"></div></div></div>
+    <div class="note" id="loNote"></div>
+    <div class="row2"><button class="pri" id="btnLoadoutOk">CONFIRM</button></div>
+  </div>
+
+  <!-- pause -->
+  <div class="panel box" id="p-pause">
+    <h2 id="pauseTitle">PAUSED</h2>
+    <div class="btns">
+      <button class="pri" id="btnResume">▶ RESUME</button>
+      <button data-go="loadout">⛭ LOADOUT</button>
+      <button data-go="settings">⚙ SETTINGS</button>
+      <button id="btnLeave">✕ LEAVE MATCH</button>
+    </div>
+  </div>
+
+  <!-- result -->
+  <div class="panel box" id="p-result">
+    <p class="big" id="resTitle">VICTORY</p>
+    <div class="sub" id="resScore">7 — 3</div>
+    <div id="resStatus" style="min-height: 20px; color: var(--c); margin-bottom: 12px"></div>
+    <div class="row2"><button class="pri" id="btnRematch">REMATCH</button><button id="btnMenu">MAIN MENU</button></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/weapons.js"></script>
+<script src="js/fighter.js"></script>
+<script src="js/bot.js"></script>
+<script src="js/match.js"></script>
+<script src="js/hud.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
