@@ -3,11 +3,11 @@
 A fast 1v1 arena shooter for the browser, played in first or third person (Three.js r128, all sound synthesized). You can fight a bot locally or another player online through a small Node server.
 
 ## Play vs bot
-Open `duel/index.html` in Chrome, Edge or Firefox and click **PLAY VS BOT**. The first match goes to 7 kills. In practice mode the ping and region on the HUD are simulated. Pick a region under Settings.
+Open `index.html` in Chrome, Edge or Firefox and click **PLAY VS BOT**. The first match goes to 7 kills. In practice mode the ping and region on the HUD are simulated. Pick a region under Settings.
 
 ## Play online (1v1)
 ```
-cd duel/server
+cd server
 npm install
 npm start                      # PORT=3000 by default
 # optional: set the region shown on the HUD
