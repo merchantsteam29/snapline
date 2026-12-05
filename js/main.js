@@ -281,6 +281,8 @@
     match.start();
   }
   function defaultServer() {
+    // GitHub Pages only hosts static files, so point it at the hosted Render server.
+    if (location.hostname.endsWith('github.io')) return 'wss://snapline-1.onrender.com';
     if (location.protocol === 'http:' || location.protocol === 'https:') return (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host;
     return 'ws://localhost:3000';
   }
